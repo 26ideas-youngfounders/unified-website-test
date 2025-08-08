@@ -1,0 +1,65 @@
+/*********
+ .jsw file
+ *********
+
+ Backend .jsw files contain functions that run on the server side but can be called from page code and frontend files.
+ Use backend functions to keep code private and hidden from a user's browser. More info:
+
+ https://support.wix.com/en/article/velo-web-modules-calling-backend-code-from-the-frontend
+
+**********/
+
+/*** Call the sample multiply function below by copying the following into your page code:
+
+ import { multiply } from 'backend/multiplication';
+
+ $w.onReady(function () {
+     multiply(4, 5).then(product => {
+         console.log(product);
+     })
+     .catch(error => {
+         console.log(error);
+     });
+ });
+
+***/
+
+// Sample backend code in a multiplication.jsw file:
+
+export function multiply(factor1, factor2) {
+   return factor1 * factor2;
+}
+
+import { fetch } from 'wix-fetch';
+
+// Your Slack Incoming Webhook URL
+const SLACK_WEBHOOK_URL = "https://hooks.slack.com/services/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";
+
+export function sendToSlack(data) {
+  const {
+    students_first_name,
+    students_last_name,
+    parents_first_name,
+    parents_last_name,
+    current_grade_or_education_level,
+    we_have_rolling_batches_that_start_each_month_which_batch_would,
+    what_program_format_are_you_interested_in_enrolling_your_child_f
+  } = data;
+
+  const message = `
+@channel 🚀 *New YFP Interest Form Submission*  
+👤 *Student:* ${students_first_name} ${students_last_name}  
+👪 *Parent:* ${parents_first_name} ${parents_last_name}  
+🎓 *Education Level:* ${current_grade_or_education_level}  
+🗓️ *Preferred Batch:* ${we_have_rolling_batches_that_start_each_month_which_batch_would}  
+🧭 *Program Format:* ${what_program_format_are_you_interested_in_enrolling_your_child_f}
+  `;
+
+  return fetch(SLACK_WEBHOOK_URL, {
+    method: 'POST',
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ text: message })
+  });
+}
